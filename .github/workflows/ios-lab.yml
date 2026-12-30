@@ -65,7 +65,7 @@ jobs:
         timeout-minutes: 75
         env:
           WDA_DIR: ${{ github.workspace }}/wda-derived
-        run: node lab/run.mjs --url "${{ inputs.url }}" --runtime "${{ matrix.runtime }}" --devices "${{ matrix.devices }}" --browsers "${{ inputs.browsers }}" --out out
+        run: node lab/atelier.mjs --url "${{ inputs.url }}" --runtime "${{ matrix.runtime }}" --devices "${{ matrix.devices }}" --browsers "${{ inputs.browsers }}" --out out
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
