@@ -10,6 +10,10 @@ on:
         description: safari,fb,ig
         required: true
         default: safari,fb,ig
+      script:
+        description: Which walk (a file in lab/)
+        required: false
+        default: atelier.mjs
       matrix:
         description: JSON list of {runner,xcode,runtime,devices}
         required: true
@@ -65,7 +69,7 @@ jobs:
         timeout-minutes: 75
         env:
           WDA_DIR: ${{ github.workspace }}/wda-derived
-        run: node lab/atelier.mjs --url "${{ inputs.url }}" --runtime "${{ matrix.runtime }}" --devices "${{ matrix.devices }}" --browsers "${{ inputs.browsers }}" --out out
+        run: node "lab/${{ inputs.script }}" --url "${{ inputs.url }}" --runtime "${{ matrix.runtime }}" --devices "${{ matrix.devices }}" --browsers "${{ inputs.browsers }}" --out out
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
