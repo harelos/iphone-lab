@@ -3,3 +3,6 @@ out/
 wda-derived/
 fbiab/build/
 appium.log
+vid/player.js
+vid/old.js
+vid/player.css

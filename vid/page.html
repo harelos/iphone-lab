@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/player.css">
+<body style="background:#222;color:#fff;font:20px system-ui"><button id="go" style="display:block;margin:120px auto;width:260px;height:120px;font-size:30px">OPEN</button>
+<script>
+const Q=new URLSearchParams(location.search);localStorage.clear();if(Q.get('size'))localStorage.setItem('foundry.review.size',Q.get('size'));
+try{caches.delete('foundry-review-v1')}catch(e){}
+var focusedAgentId='a',S={activeProjectId:'p',agents:[{id:'a',projectId:'p',name:'QA',num:1}]};
+const s=document.createElement('script');s.src=Q.get('js')||'/player.js';document.body.append(s);
+go.onclick=()=>{FoundryReview.open([1,2,3].map(i=>({src:'/artifacts/f'+i+'.mp4',title:'film '+i})),{src:'/artifacts/f1.mp4'})};
+let v=null,rv=0;setInterval(()=>{const x=document.querySelector('.fr-stage video');if(!x)return;if(x!==v){v=x;rv=0;const cb=()=>{rv++;x.requestVideoFrameCallback(cb)};x.requestVideoFrameCallback&&x.requestVideoFrameCallback(cb)}
+const q=x.getVideoPlaybackQuality?x.getVideoPlaybackQuality():{};const st=FoundryReview.state&&FoundryReview.state();
+fetch('/log',{method:'POST',body:JSON.stringify({run:Q.get('run'),t:+x.currentTime.toFixed(2),rs:x.readyState,paused:x.paused,rv,frames:q.totalVideoFrames,w:x.videoWidth,poster:!!x.poster,cover:!document.querySelector('.fr-cover').hidden,mode:st&&st.mode,path:st&&st.path,h:st&&st.h})})},1000);
+</script>

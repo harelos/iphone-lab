@@ -54,18 +54,19 @@ jobs:
           cd wda-prebuilt && for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z"; done; cd ..
           APP=$(find "$PWD/wda-prebuilt" -maxdepth 4 -name 'WebDriverAgentRunner-Runner.app' | head -1)
           echo "WDA_APP=$APP" >> "$GITHUB_ENV"; echo "prebuilt: $APP"
-      - name: Build the Facebook / Instagram style browser
-        run: bash fbiab/build.sh
+      - name: Unpack the player
+        env:
+          K: ${{ secrets.VLAB_KEY }}
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in vid/player.enc | tar xz -C vid
       - name: Start Appium
         run: |
           nohup appium --address 127.0.0.1 --port 4723 --log-timestamp --log appium.log --log-level info > /dev/null 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:4723/status >/dev/null && break; sleep 2; done
           curl -s http://127.0.0.1:4723/status
-      - name: Run the lab
-        timeout-minutes: 75
-        env:
-          WDA_DIR: ${{ github.workspace }}/wda-derived
-        run: node lab/run.mjs --url "${{ inputs.url }}" --runtime "${{ matrix.runtime }}" --devices "${{ matrix.devices }}" --browsers "${{ inputs.browsers }}" --out out
+      - name: Run
+        timeout-minutes: 25
+        run: |
+          cp -R lab/node_modules . ; node vid/run.mjs --runtime "${{ matrix.runtime }}" --device "${{ matrix.devices }}" --cases "${{ inputs.url }}"
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
