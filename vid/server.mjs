@@ -24,4 +24,4 @@ http.createServer(async (req, res) => {
   const f = { '/': 'page.html', '/player.js': 'player.js', '/player.css': 'player.css', '/old.js': 'old.js' }[u.pathname];
   if (f && fs.existsSync(path.join(D, f))) { res.writeHead(200, { 'Content-Type': f.endsWith('js') ? 'text/javascript' : f.endsWith('css') ? 'text/css' : 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(fs.readFileSync(path.join(D, f))); }
   res.writeHead(404); res.end();
-}).listen(8099, '127.0.0.1');
+}).listen(+(process.env.PORT||8099), '127.0.0.1');

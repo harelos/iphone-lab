@@ -48,16 +48,16 @@ jobs:
           cd lab && npm i --no-audit --no-fund
       - name: Prebuilt WebDriverAgent (skips a 13-minute build)
         run: |
-          mkdir -p wda-prebuilt
+          rm -rf wda-prebuilt
           appium driver run xcuitest download-wda -- --outdir="$PWD/wda-prebuilt" --kind=sim --platform=ios || true
           ls -la wda-prebuilt || true
-          cd wda-prebuilt && for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z"; done; cd ..
+          mkdir -p wda-prebuilt; cd wda-prebuilt && for z in *.zip; do [ -f "$z" ] && unzip -q -o "$z"; done; cd ..
           APP=$(find "$PWD/wda-prebuilt" -maxdepth 4 -name 'WebDriverAgentRunner-Runner.app' | head -1)
           echo "WDA_APP=$APP" >> "$GITHUB_ENV"; echo "prebuilt: $APP"
       - name: Unpack the player
         env:
           K: ${{ secrets.VLAB_KEY }}
-        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in vid/player.enc | tar xz -C vid
+        run: openssl enc -d -aes-256-cbc -pbkdf2 -pass env:K -in vid/player.enc | tar xz -C vid; cp vid/real/* vid/pub/
       - name: Start Appium
         run: |
           nohup appium --address 127.0.0.1 --port 4723 --log-timestamp --log appium.log --log-level info > /dev/null 2>&1 &
